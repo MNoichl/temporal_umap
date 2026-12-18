@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "temporal-umap"
+version = "0.1.0"
+description = "UMAP embeddings with time on the horizontal axis"
+readme = "README.md"
+license = {text = "BSD-3-Clause"}
+authors = [{name = "Maximilian Noichl"}]
+requires-python = ">=3.10"
+dependencies = [
+    "umap-learn>=0.6.0,<0.7",
+    "numpy",
+    "scipy>=1.12",
+    "scikit-learn",
+    "matplotlib",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.setuptools]
+packages = ["temporal_umap"]
