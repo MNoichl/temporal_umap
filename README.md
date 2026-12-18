@@ -10,9 +10,9 @@ merge and fade over time.
 
 ![UMAP and Temporal UMAP of a simulated random walk that keeps branching over time](examples/branching.png)
 
-*A simulated, noisy random walk in 60 dimensions that splits four times over, into sixteen branches. In UMAP (left)
-the branches show as arms of one cloud, and the course of time has to be read from the colour. Temporal UMAP
-(right) lays the same data out along time, so that the branching can be followed from left to right.*
+*A simulated random walk in 60 dimensions that splits four times over, into sixteen branches. UMAP (left) shows
+the branches, but which way time runs has to be read from the colour. Temporal UMAP (right) lays the same data
+out along time, so that the branching can be followed from left to right.*
 
 This package accompanies the paper *Visualizing the Evolution of High-Dimensional Data with Temporal UMAP*
 (Maximilian Noichl). The code that produces the paper's experiments, figures and tables is in a separate

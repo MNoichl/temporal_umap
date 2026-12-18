@@ -6,15 +6,15 @@ GRID = 600  # time steps in the unit interval
 LOOP = 1.  # how far two branches that rejoin move apart, relative to a free random walk
 
 
-def branching_walk(n_samples=20_000, n_features=60, n_levels=4, n_loops=2, noise=1., random_state=None):
-    """A random walk in many dimensions that keeps branching over time, with some branches closing again.
+def branching_walk(n_samples=80_000, n_features=60, n_levels=4, n_loops=0, noise=.3, random_state=None):
+    """A random walk in many dimensions that keeps branching over time.
 
     One lineage performs a Gaussian random walk over time 0 to 1. Every lineage splits into two, `n_levels` times
     over, at times that differ a little from lineage to lineage, which gives ``2 ** n_levels`` branches at the end.
-    At the last level, `n_loops` of the lineages do not split for good: their two branches move apart and meet
-    again, and go on as one. An observation is a random time, a random lineage alive at that time, and its
-    position plus independent Gaussian noise of standard deviation `noise` on every feature; with the default the branches are
-    broad and overlap where they have just split, with little noise they are thin strands. In the manner of the
+    With `n_loops`, that many lineages of the last level do not split for good: their two branches move apart,
+    meet again and go on as one. An observation is a random time, a random lineage alive at that time, and its
+    position plus independent Gaussian noise of standard deviation `noise` on every feature: with the default the branches are
+    thin strands, with a `noise` near 1 they are broad and overlap where they have just split. In the manner of the
     artificial tree of Moon et al. (2019), with one shared clock.
 
     Returns the features (n_samples, n_features), the time of every observation in (0, 1), and the name of the
