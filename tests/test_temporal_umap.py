@@ -106,4 +106,6 @@ def test_branching_walk_gives_times_and_lineages():
     again = branching_walk(n_samples=3000, n_features=20, random_state=0)
     assert X.shape == (3000, 20) and time.shape == lineage.shape == (3000,)
     assert 0 <= time.min() and time.max() <= 1 and np.array_equal(X, again[0])
-    assert set(lineage[time < .15]) == {"trunk"} and set(lineage[time > .9]) == {"A'1", "A'2", "B1", "B2'"}
+    assert set(lineage[time < .1]) == {"0"}
+    ends = set(lineage[time > .97])  # sixteen branches, less one for each of the two pairs that have rejoined
+    assert len(ends) == 14 and sum(name.endswith("+") for name in ends) == 2

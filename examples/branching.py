@@ -1,4 +1,4 @@
-"""A random walk that branches and closes again over time, embedded with UMAP and with Temporal UMAP.
+"""A noisy random walk that keeps branching over time, embedded with UMAP and with Temporal UMAP.
 
     python examples/branching.py
 
@@ -27,7 +27,7 @@ def main():
     temporal = TemporalUMAP(random_state=42).fit_transform(X, time)
     fig, axes = plt.subplots(1, 2, figsize=(10, 4.2), width_ratios=[1, 1.5], constrained_layout=True)
     for ax, z, title, axis_names in zip(axes, (plain, temporal), ("UMAP", "Temporal UMAP"), (("UMAP X", "UMAP Y"), ("Time", "UMAP Y"))):
-        points = ax.scatter(*z.T, c=time, cmap="viridis", vmin=0, vmax=1, s=3, alpha=.7, linewidths=0, rasterized=True)
+        points = ax.scatter(*z.T, c=time, cmap="viridis", vmin=0, vmax=1, s=2, alpha=.6, linewidths=0, rasterized=True)
         ax.set_title(title, loc="left", fontsize=12, fontweight="bold", pad=10)
         ax.set(xticks=[], yticks=[])
         ax.spines[:].set_visible(False)

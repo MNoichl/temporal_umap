@@ -6,25 +6,20 @@ GRID = 600  # time steps in the unit interval
 LOOP = 1.  # how far two branches that rejoin move apart, relative to a free random walk
 
 
-def branching_walk(n_samples=10_000, n_features=60, noise=.3, random_state=None):
-    """A random walk in many dimensions that branches and closes again over time.
+def branching_walk(n_samples=20_000, n_features=60, n_levels=4, n_loops=2, noise=1., random_state=None):
+    """A random walk in many dimensions that keeps branching over time, with some branches closing again.
 
-    One lineage performs a Gaussian random walk over time 0 to 1. It splits into two at fixed times, and twice a
-    pair of branches rejoins::
-
-        trunk ─┬─ A ─┬─ A1 ─┬─ A' ─┬─ A'1
-               │     └─ A2 ─┘      └─ A'2
-               └─ B ─┬─ B1
-                     └─ B2 ─┬─ B2a ─┬─ B2'
-                            └─ B2b ─┘
-
-    (splits at 0.15, 0.35, 0.45, 0.65 and 0.8; A1 and A2 rejoin at 0.65, B2a and B2b at 0.9). An observation is
-    a random time, a random lineage alive at that time, and its position plus independent Gaussian noise of
-    standard deviation `noise` on every feature. In the manner of the artificial tree of Moon et al. (2019), with
-    one shared clock.
+    One lineage performs a Gaussian random walk over time 0 to 1. Every lineage splits into two, `n_levels` times
+    over, at times that differ a little from lineage to lineage, which gives ``2 ** n_levels`` branches at the end.
+    At the last level, `n_loops` of the lineages do not split for good: their two branches move apart and meet
+    again, and go on as one. An observation is a random time, a random lineage alive at that time, and its
+    position plus independent Gaussian noise of standard deviation `noise` on every feature; with the default the branches are
+    broad and overlap where they have just split, with little noise they are thin strands. In the manner of the
+    artificial tree of Moon et al. (2019), with one shared clock.
 
     Returns the features (n_samples, n_features), the time of every observation in (0, 1), and the name of the
-    lineage it was drawn from.
+    lineage it was drawn from (``"0"`` is the trunk, ``"01"`` and ``"02"`` its two branches, and so on; a
+    rejoined lineage ends in ``"+"``).
     """
     rng = np.random.default_rng(random_state)
     step = lambda t: int(round(t * GRID))
@@ -34,31 +29,29 @@ def branching_walk(n_samples=10_000, n_features=60, noise=.3, random_state=None)
         """A random walk whose increments over the whole unit interval would have standard deviation 1 per feature."""
         return start + np.cumsum(rng.standard_normal((steps, n_features)), 0) / np.sqrt(GRID)
 
-    def grow(name, parent, begin, end):
-        origin = paths[parent][1][-1] if parent else np.zeros(n_features)
-        paths[name] = (step(begin), walk(step(end) - step(begin), origin))
+    last = [name for name in (f"0{code:0{n_levels - 1}b}".replace("1", "2").replace("0", "1").replace("1", "0", 1) for code in range(2 ** (n_levels - 1)))] if n_levels else []
+    closing = set(rng.choice(last, size=min(n_loops, len(last)), replace=False)) if last else set()
 
-    def loop(names, parent, begin, end):
-        """Two branches that leave `parent` together and meet again: one shared walk plus a Brownian bridge each."""
-        steps = step(end) - step(begin)
-        shared = walk(steps, paths[parent][1][-1])
-        for name in names:
-            bridge = walk(steps, 0.)
-            paths[name] = (step(begin), shared + LOOP * (bridge - np.linspace(0, 1, steps)[:, None] * bridge[-1]))
-        return shared[-1]
+    def grow(name, origin, begin, level):
+        if level == n_levels:
+            paths[name] = (step(begin), walk(step(1) - step(begin), origin))
+            return
+        split = (level + 1) / (n_levels + 1.5) + rng.uniform(-.03, .03)
+        paths[name] = (step(begin), walk(step(split) - step(begin), origin))
+        here = paths[name][1][-1]
+        if level == n_levels - 1 and name in closing:  # two branches that meet again: one shared walk plus a Brownian bridge each
+            close = split + .6 * (1 - split)
+            steps = step(close) - step(split)
+            shared = walk(steps, here)
+            for child in (name + "1", name + "2"):
+                bridge = walk(steps, 0.)
+                paths[child] = (step(split), shared + LOOP * (bridge - np.linspace(0, 1, steps)[:, None] * bridge[-1]))
+            paths[name + "+"] = (step(close), walk(step(1) - step(close), shared[-1]))
+        else:
+            for child in (name + "1", name + "2"):
+                grow(child, here, split, level + 1)
 
-    grow("trunk", None, 0, .15)
-    grow("A", "trunk", .15, .35)
-    grow("B", "trunk", .15, .45)
-    rejoined = loop(("A1", "A2"), "A", .35, .65)
-    paths["A'"] = (step(.65), walk(step(.8) - step(.65), rejoined))
-    grow("A'1", "A'", .8, 1)
-    grow("A'2", "A'", .8, 1)
-    grow("B1", "B", .45, 1)
-    grow("B2", "B", .45, .65)
-    rejoined = loop(("B2a", "B2b"), "B2", .65, .9)
-    paths["B2'"] = (step(.9), walk(step(1) - step(.9), rejoined))
-
+    grow("0", np.zeros(n_features), 0, 0)
     moments = rng.integers(0, GRID, n_samples)
     alive = {moment: [name for name, (first, path) in paths.items() if first <= moment < first + len(path)] for moment in np.unique(moments)}
     lineage = np.array([alive[moment][rng.integers(len(alive[moment]))] for moment in moments])

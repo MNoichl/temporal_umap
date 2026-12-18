@@ -8,10 +8,11 @@ with one addition: during the optimization every point is pulled gently towards 
 time gives it. Because the pull is soft, clusters keep their shape, and you can read how groups appear, split,
 merge and fade over time.
 
-![UMAP and Temporal UMAP of a simulated random walk that branches and closes again over time](examples/branching.png)
+![UMAP and Temporal UMAP of a simulated random walk that keeps branching over time](examples/branching.png)
 
-*A simulated random walk in 60 dimensions that splits into branches, two pairs of which rejoin. UMAP (left) shows
-the branches but not their order; Temporal UMAP (right) lays them out along time.*
+*A simulated, noisy random walk in 60 dimensions that splits four times over, into sixteen branches. In UMAP (left)
+the branches show as arms of one cloud, and the course of time has to be read from the colour. Temporal UMAP
+(right) lays the same data out along time, so that the branching can be followed from left to right.*
 
 This package accompanies the paper *Visualizing the Evolution of High-Dimensional Data with Temporal UMAP*
 (Maximilian Noichl). The code that produces the paper's experiments, figures and tables is in a separate
@@ -54,7 +55,7 @@ draw_time_grid(ax, embedding, time)   # after the scatter plot, so that labels a
 ```python
 from temporal_umap.datasets import branching_walk
 
-X, time, lineage = branching_walk(random_state=42)   # a random walk that branches and closes again over time
+X, time, lineage = branching_walk(random_state=42)   # a random walk that keeps branching over time
 ```
 
 ## Parameters
