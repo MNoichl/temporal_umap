@@ -98,3 +98,12 @@ def test_a_given_start_is_used_as_it_is():
         TemporalUMAP(init=y[:-1]).fit(X, time)
     with pytest.raises(ValueError):
         TemporalUMAP(init="random").fit(X, time)
+
+
+def test_branching_walk_gives_times_and_lineages():
+    from temporal_umap.datasets import branching_walk
+    X, time, lineage = branching_walk(n_samples=3000, n_features=20, random_state=0)
+    again = branching_walk(n_samples=3000, n_features=20, random_state=0)
+    assert X.shape == (3000, 20) and time.shape == lineage.shape == (3000,)
+    assert 0 <= time.min() and time.max() <= 1 and np.array_equal(X, again[0])
+    assert set(lineage[time < .15]) == {"trunk"} and set(lineage[time > .9]) == {"A'1", "A'2", "B1", "B2'"}
